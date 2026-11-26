@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KARYA_SAYA — Portal Pribadi & Aplikasi Web</title>
+
+  <!-- PWA Manifest via Data URI -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22KARYA_SAYA%20Portal%20Pribadi%22%2C%22short_name%22%3A%22KARYA_SAYA%22%2C%22description%22%3A%22Ruang%20digital%20pribadi%2C%20katalog%20aplikasi%20web%2C%20informasi%2C%20dan%20agenda.%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23EEF2FF%22%2C%22theme_color%22%3A%22%236366F1%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml%2C%253Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%253Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2724%27%20fill%3D%27%25236366F1%27/%3E%253Ctext%20x%3D%2750%27%20y%3D%2764%27%20font-size%3D%2746%27%20font-weight%3D%27bold%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%3EKS%253C/text%3E%253C/svg%3E%22%2C%22sizes%3D%27192x192%27%20type%3D%27image/svg+xml%27%7D%5D%7D" />
+  <meta name="theme-color" content="#6366F1" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#7C3AED',
+            }
+          },
+          boxShadow: {
+            glass: '0 8px 30px rgba(99, 102, 241, 0.06)',
+            card: '0 4px 20px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* =========================================================================
+       FULL-PAGE OVERLAY & SOFT GLASSMORPHISM STYLES
+       Menutupi elemen bawaan Blogger secara penuh tanpa perlu edit XML.
+       ========================================================================= */
+    :root {
+      --bg-canvas-light: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 50%, #E0E7FF 100%);
+      --bg-canvas-dark: linear-gradient(135deg, #0B1120 0%, #131B31 55%, #1E1B4B 100%);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Wrapper utama fixed full page agar menutup elemen bawaan host/Blogger */
+    #portal-root-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--bg-canvas-light);
+      color: #0F172A;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    html.dark #portal-root-shell {
+      background: var(--bg-canvas-dark);
+      color: #F8FAFC;
+    }
+
+    .glass-surface {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    html.dark .glass-surface {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+    }
+
+    .brand-gradient {
+      background: linear-gradient(135deg, #6366F1 0%, #7C3AED 100%);
+    }
+
+    .brand-gradient-text {
+      background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Navigasi Responsif Wajib: Desktop Sidebar Kiri vs Mobile Floating Bottom Nav */
+    .desktop-sidebar {
+      display: none;
+    }
+
+    .mobile-bottom-nav {
+      display: flex;
+    }
+
+    .main-content-wrapper {
+      padding-bottom: 96px;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-sidebar {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 248px;
+        z-index: 40;
+      }
+
+      .mobile-bottom-nav {
+        display: none !important;
+      }
+
+      .main-content-wrapper {
+        margin-left: 248px;
+        padding-bottom: 36px;
+      }
+    }
+
+    /* Marquee teks info halus */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: marqueeScroll 24s linear infinite;
+    }
+
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+  <div id="portal-root-shell" class="min-h-screen">
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[1000005] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+    <!-- Preview Mode Banner (Hanya muncul jika IS_PREVIEW === true) -->
+    <div id="preview-mode-banner" class="hidden bg-amber-500/95 text-white text-xs font-medium py-2 px-4 z-[1000002] sticky top-0 shadow">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-white/20 font-bold tracking-wide uppercase text-[10px]">Mode Preview Aktif</span>
+          <span>Data lokal minimal aktif. Ubah <code class="px-1 py-0.5 rounded bg-black/20">IS_PREVIEW = false</code> saat deploy ke Supabase.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="quickPreviewLogin('admin')" class="px-2.5 py-1 rounded-lg bg-white text-amber-700 font-semibold hover:bg-amber-50 transition cursor-pointer">
+            Quick Login Admin
+          </button>
+          <button type="button" onclick="quickPreviewLogin('user')" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white font-semibold hover:bg-amber-800 transition cursor-pointer">
+            Quick Login Peserta
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         DESKTOP FIXED SIDEBAR (KIRI)
+         ===================================================================== -->
+    <aside class="desktop-sidebar flex-col justify-between glass-surface border-r border-slate-200/80 dark:border-slate-800 p-4">
+      <div class="space-y-6">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3 px-1 pt-1">
+          <div class="w-11 h-11 rounded-2xl brand-gradient p-0.5 shadow-md shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-white dark:bg-slate-900 flex items-center justify-center font-extrabold text-sm brand-gradient-text">
+              KS
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div id="sidebar-brand-title" class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white truncate">KARYA_SAYA</div>
+            <div id="sidebar-brand-tag" class="text-xs text-slate-500 dark:text-slate-400 truncate">Dekat Bersahabat</div>
+          </div>
+        </div>
+
+        <!-- Menu Navigasi Utama -->
+        <nav aria-label="Navigasi Utama" class="space-y-1.5">
+          <button type="button" data-nav="beranda" onclick="switchView('beranda')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+            <span>Beranda Portal</span>
+          </button>
+          <button type="button" data-nav="katalog" onclick="switchView('katalog')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+            <span>Katalog Proyek</span>
+          </button>
+          <button type="button" data-nav="informasi" onclick="switchView('informasi')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+            <span>Informasi & Agenda</span>
+          </button>
+          <button type="button" data-nav="admin" onclick="switchView('admin')" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span>Kelola Konten</span>
+          </button>
+        </nav>
+
+        <!-- Status Sesi Aktif (Admin / Peserta) -->
+        <div id="session-status-card" class="hidden p-3.5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/60 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="session-role-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full brand-gradient text-white">ADMIN</span>
+            <button type="button" onclick="handleLogoutAll()" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
+              Keluar
+            </button>
+          </div>
+          <p id="session-identity-text" class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate"></p>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Login Admin / Peserta di Bagian Bawah Sidebar -->
+      <div class="space-y-2 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+        <button type="button" onclick="openAuthModal('admin')" class="w-full py-3 px-4 rounded-2xl brand-gradient text-white text-sm font-semibold shadow-md hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>Masuk / Login Admin</span>
+        </button>
+        <button type="button" onclick="openAuthModal('user')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-indigo-500"></i>
+          <span>Login Peserta / Anggota</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         MOBILE FLOATING BOTTOM NAVIGATION BAR (HP)
+         ===================================================================== -->
+    <nav aria-label="Navigasi Mobile" class="mobile-bottom-nav fixed bottom-3 left-3 right-3 z-[1000001] glass-surface rounded-2xl shadow-lg px-2 py-1.5 items-center justify-around border border-indigo-200/70 dark:border-slate-700">
+      <button type="button" data-nav="beranda" onclick="switchView('beranda')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span>Beranda</span>
+      </button>
+      <button type="button" data-nav="katalog" onclick="switchView('katalog')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="layers" class="w-4 h-4"></i>
+        <span>Proyek</span>
+      </button>
+      <button type="button" data-nav="informasi" onclick="switchView('informasi')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span>Agenda</span>
+      </button>
+      <button type="button" data-nav="admin" onclick="switchView('admin')" class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Admin</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         MAIN CONTENT WRAPPER
+         ===================================================================== -->
+    <div class="main-content-wrapper">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 space-y-4 sm:space-y-5">
+
+        <!-- TOP UTILITY BAR: INFO PILL + MARQUEE + WIB CLOCK -->
+        <header class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div class="flex-1 glass-surface rounded-full px-2.5 py-1.5 flex items-center gap-3 shadow-glass overflow-hidden">
+            <span class="shrink-0 px-3 py-1 rounded-full brand-gradient text-white text-[11px] font-bold tracking-wider uppercase flex items-center gap-1.5">
+              <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+              INFO
+            </span>
+            <div class="overflow-hidden flex-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <div class="marquee-track">
+                <span id="top-info-marquee-1" class="mx-6">SELAMAT DATANG DI WEBSITE PRIBADI KARYA_SAYA — TEMPAT BERBAGI INFORMASI, KARYA, DAN APLIKASI WEB</span>
+                <span id="top-info-marquee-2" class="mx-6">SELAMAT DATANG DI WEBSITE PRIBADI KARYA_SAYA — TEMPAT BERBAGI INFORMASI, KARYA, DAN APLIKASI WEB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jam WIB & Akses Cepat Mobile Admin -->
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <div class="glass-surface rounded-full px-3.5 py-2 flex items-center gap-2 shadow-glass text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              <span class="text-slate-500 dark:text-slate-400">WIB</span>
+              <span id="wib-clock-display" class="font-bold text-slate-900 dark:text-white tabular-nums">18:20</span>
+              <span id="active-apps-count-pill" class="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">1</span>
+            </div>
+            <button type="button" onclick="openAuthModal('admin')" class="md:hidden glass-surface rounded-full px-3 py-2 text-xs font-semibold text-indigo-600 dark:text-indigo-300 flex items-center gap-1 cursor-pointer">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Login</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- =================================================================
+             VIEW 1: BERANDA PORTAL
+             ================================================================= -->
+        <section id="view-beranda" class="view-section space-y-4 sm:space-y-5">
+          <!-- HERO & SEARCH CARD -->
+          <div class="glass-surface rounded-2xl p-4 sm:p-6 shadow-glass space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-3.5 sm:gap-4">
+                <!-- Avatar / Logo Box -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-100 dark:border-slate-700 shadow-sm flex items-center justify-center shrink-0">
+                  <div class="w-11 h-11 rounded-xl brand-gradient flex items-center justify-center text-white font-extrabold text-lg">
+                    KS
+                  </div>
+                </div>
+
+                <!-- Judul & Deskripsi -->
+                <div class="space-y-1">
+                  <span id="hero-badge-text" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/70 dark:border-indigo-800/60 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                    Dekat Bersahabat
+                  </span>
+                  <h1 id="hero-title-text" class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    KARYA_SAYA
+                  </h1>
+                  <p id="hero-subtitle-text" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Selamat datang di ruang digital pribadi saya. Tempat berbagi informasi, pengalaman, karya, dan inspirasi.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Theme Toggle (Terang / Gelap) -->
+              <div class="inline-flex items-center p-1 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 self-start shrink-0">
+                <button type="button" id="btn-theme-light" onclick="setThemeMode('light')" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+                  <span>Terang</span>
+                </button>
+                <button type="button" id="btn-theme-dark" onclick="setThemeMode('dark')" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+                  <span>Gelap</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Search Bar & Filter Pills -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  type="text"
+                  id="global-search-input"
+                  oninput="handleSearchAndFilter()"
+                  placeholder="Cari nama proyek, kategori, atau sub-judul..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition"
+                />
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="filter-btn-all" onclick="setFilterMode('all')" class="px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                  Semua
+                </button>
+                <button type="button" id="filter-btn-apps" onclick="setFilterMode('apps')" class="px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">
+                  Aplikasi Web
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTAINER KATEGORI & DAFTAR APLIKASI WEB -->
+          <div class="glass-surface rounded-2xl p-4 sm:p-6 shadow-glass space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl brand-gradient text-white flex items-center justify-center shadow-sm">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">Aplikasi Web</h2>
+                  <p id="projects-count-caption" class="text-xs text-slate-500 dark:text-slate-400">0 proyek tersedia</p>
+                </div>
+              </div>
+              <button type="button" onclick="toggleProjectsAccordion()" aria-label="Lipat atau buka daftar aplikasi" class="w-8 h-8 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                <i id="projects-accordion-icon" data-lucide="chevron-up" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="projects-accordion-body" class="space-y-4">
+              <!-- Diisi dinamis via JavaScript -->
+              <div id="home-projects-container" class="space-y-4"></div>
+            </div>
+          </div>
+
+          <!-- BARIS WIDGET BAWAH: PENGUNJUNG AKTIF (KIRI) & KALENDER BULANAN (KANAN) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+            <!-- Widget Pengunjung Aktif -->
+            <div class="lg:col-span-5 glass-surface rounded-2xl p-4 sm:p-5 shadow-glass flex flex-col justify-between min-h-[190px]">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800/60 text-[10px] font-bold tracking-wider uppercase text-emerald-700 dark:text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    PENGUNJUNG AKTIF
+                  </span>
+                  <div class="pt-1">
+                    <span id="active-visitor-number" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">1</span>
+                    <span class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 ml-1">orang sedang mengunjungi link ini</span>
+                  </div>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                  <i data-lucide="activity" class="w-4 h-4"></i>
+                </div>
+              </div>
+
+              <div class="pt-4 mt-4 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span id="visitor-date-label" class="flex items-center gap-1.5">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-500"></i>
+                  Kamis, 26 November 2026
+                </span>
+                <span class="font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+                  Total: <span id="total-visits-count">1</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Widget Kalender Bulanan Interaktif -->
+            <div class="lg:col-span-7 glass-surface rounded-2xl p-4 sm:p-5 shadow-glass flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="calendar" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                  <h3 id="calendar-month-title" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">November 2026</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="goToTodayCalendar()" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    Hari Ini
+                  </button>
+                  <button type="button" onclick="changeCalendarMonth(-1)" aria-label="Bulan sebelumnya" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="changeCalendarMonth(1)" aria-label="Bulan berikutnya" class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Header Hari -->
+              <div class="grid grid-cols-7 text-center text-[10px] font-bold tracking-wider uppercase pb-2">
+                <span class="text-rose-500">MIN</span>
+                <span class="text-slate-500 dark:text-slate-400">SEN</span>
+                <span class="text-slate-500 dark:text-slate-400">SEL</span>
+                <span class="text-slate-500 dark:text-slate-400">RAB</span>
+                <span class="text-slate-500 dark:text-slate-400">KAM</span>
+                <span class="text-slate-500 dark:text-slate-400">JUM</span>
+                <span class="text-slate-500 dark:text-slate-400">SAB</span>
+              </div>
+
+              <!-- Grid Tanggal -->
+              <div id="calendar-days-grid" class="grid grid-cols-7 gap-y-1 text-center text-xs font-medium"></div>
+
+              <!-- Catatan Tanggal Terpilih -->
+              <div id="selected-date-note-box" class="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2">
+                <span id="selected-date-note-text" class="truncate">Tanggal dipilih: 26 November 2026</span>
+                <button type="button" onclick="switchView('informasi')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 cursor-pointer">
+                  Lihat Agenda
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 2: KATALOG PROYEK / APLIKASI WEB
+             ================================================================= -->
+        <section id="view-katalog" class="view-section hidden space-y-4">
+          <div class="glass-surface rounded-2xl p-4 sm:p-6 shadow-glass space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Katalog Proyek & Aplikasi Web</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Jelajahi seluruh aplikasi dan karya yang dikelompokkan berdasarkan kategori.</p>
+              </div>
+              <select id="katalog-category-filter" onchange="renderCatalogView()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                <option value="ALL">Semua Kategori</option>
+              </select>
+            </div>
+            <div id="catalog-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2"></div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 3: INFORMASI & AGENDA PORTAL
+             ================================================================= -->
+        <section id="view-informasi" class="view-section hidden space-y-4">
+          <div class="glass-surface rounded-2xl p-4 sm:p-6 shadow-glass space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl brand-gradient text-white flex items-center justify-center">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Informasi & Agenda Portal</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pengumuman utama serta catatan agenda berdasarkan tanggal.</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/60 space-y-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">Pengumuman Aktif</span>
+              <p id="info-page-banner-text" class="text-sm font-semibold text-slate-800 dark:text-slate-100"></p>
+            </div>
+
+            <div class="space-y-2.5">
+              <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Agenda & Catatan Tanggal</h3>
+              <div id="info-agenda-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW 4: PANEL KELOLA KONTEN (ADMIN / PESERTA)
+             ================================================================= -->
+        <section id="view-admin" class="view-section hidden space-y-4">
+          <!-- Panel Terkunci Jika Belum Login Admin -->
+          <div id="admin-locked-panel" class="glass-surface rounded-2xl p-6 sm:p-8 shadow-glass text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl brand-gradient text-white flex items-center justify-center mx-auto shadow-md">
+              <i data-lucide="shield-alert" class="w-7 h-7"></i>
+            </div>
+            <div class="max-w-md mx-auto space-y-1.5">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Akses Terbatas untuk Admin</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                Silakan masuk menggunakan akun Admin (Supabase Auth) untuk menambah, mengubah, atau menghapus kategori, aplikasi web, dan informasi portal.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <button type="button" onclick="openAuthModal('admin')" class="px-5 py-2.5 rounded-xl brand-gradient text-white text-xs sm:text-sm font-semibold shadow-md hover:opacity-95 transition cursor-pointer">
+                Masuk / Login Admin
+              </button>
+              <button type="button" onclick="openAuthModal('user')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                Login Peserta (Tabel)
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel Kelola Konten Aktif (Setelah Login Admin) -->
+          <div id="admin-dashboard-panel" class="hidden space-y-4">
+            <div class="glass-surface rounded-2xl p-4 sm:p-6 shadow-glass flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Panel Kelola Konten KARYA_SAYA</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Kelola kategori, daftar aplikasi web, dan informasi utama portal.</p>
+              </div>
+              <button type="button" onclick="handleLogoutAll()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold hover:bg-rose-100 transition cursor-pointer">
+                Keluar Sesi
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Form Tambah Kategori -->
+              <form id="form-add-category" onsubmit="handleCreateCategory(event)" class="glass-surface rounded-2xl p-4 sm:p-5 shadow-glass space-y-3">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="folder-plus" class="w-4 h-4 text-indigo-600"></i>
+                  <span>Tambah Kategori Baru</span>
+                </h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Kategori</label>
+                  <input type="text" id="cat-name-input" required placeholder="Contoh: PAUD, Administrasi, Edukasi" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Deskripsi Singkat</label>
+                  <input type="text" id="cat-desc-input" placeholder="Keterangan kategori proyek" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl brand-gradient text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition cursor-pointer">
+                  Simpan Kategori
+                </button>
+              </form>
+
+              <!-- Form Update Info & Agenda -->
+              <form id="form-update-info" onsubmit="handleSavePortalInfo(event)" class="glass-surface rounded-2xl p-4 sm:p-5 shadow-glass space-y-3">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="megaphone" class="w-4 h-4 text-indigo-600"></i>
+                  <span>Perbarui Info & Agenda</span>
+                </h3>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Teks Banner Info Atas</label>
+                  <input type="text" id="info-banner-input" required class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal Agenda</label>
+                    <input type="date" id="info-event-date-input" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan Agenda</label>
+                    <input type="text" id="info-event-note-input" placeholder="Misal: Rapat / Update Aplikasi" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl brand-gradient text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition cursor-pointer">
+                  Simpan Informasi & Agenda
+                </button>
+              </form>
+            </div>
+
+            <!-- Form Tambah Aplikasi Web -->
+            <form id="form-add-webapp" onsubmit="handleCreateWebApp(event)" class="glass-surface rounded-2xl p-4 sm:p-5 shadow-glass space-y-3">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="app-window" class="w-4 h-4 text-indigo-600"></i>
+                <span>Tambah Proyek / Aplikasi Web</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kategori</label>
+                  <select id="app-category-select" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Aplikasi</label>
+                  <input type="text" id="app-title-input" required placeholder="Contoh: Rencana ARKAS" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Sub-judul / Deskripsi</label>
+                  <input type="text" id="app-subtitle-input" required placeholder="Contoh: Arkas hanya satu kali klik" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">URL Aplikasi</label>
+                  <input type="url" id="app-url-input" required placeholder="https://contoh-aplikasi.web.app" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+                </div>
+              </div>
+              <div class="flex justify-end pt-1">
+                <button type="submit" class="px-5 py-2.5 rounded-xl brand-gradient text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition cursor-pointer">
+                  Publikasikan Aplikasi Web
+                </button>
+              </div>
+            </form>
+
+            <!-- Tabel Kelola Daftar Aplikasi Web -->
+            <div class="glass-surface rounded-2xl p-4 sm:p-5 shadow-glass space-y-3 overflow-x-auto">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Daftar Proyek Tersimpan</h3>
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 text-xs">
+                    <th class="py-2.5 pr-3">Aplikasi</th>
+                    <th class="py-2.5 px-3">Kategori</th>
+                    <th class="py-2.5 px-3">Tautan</th>
+                    <th class="py-2.5 pl-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-apps-table-body" class="divide-y divide-slate-200/70 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- FOOTER COPYRIGHT -->
+        <footer class="pt-2 pb-4 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-wide">
+          &copy; <span id="footer-year">2026</span> ASEP SAHIDIN — KARYA_SAYA Personal Portal
+        </footer>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL HYBRID LOGIN (ADMIN VIA SUPABASE AUTH | PESERTA VIA TABEL)
+         ===================================================================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-[1000004] bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-surface rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 relative">
+        <button type="button" onclick="closeAuthModal()" aria-label="Tutup modal login" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white absolute top-4 right-4 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+            Hybrid Access Portal
+          </span>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Masuk ke KARYA_SAYA</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Pilih jenis akses sesuai peran Anda.</p>
+        </div>
+
+        <!-- Tab Switcher Admin vs Peserta -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="auth-tab-admin" onclick="switchAuthTab('admin')" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer">
+            Admin (Email)
+          </button>
+          <button type="button" id="auth-tab-user" onclick="switchAuthTab('user')" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer">
+            Peserta (ID/User)
+          </button>
+        </div>
+
+        <!-- Form Login Admin (Supabase Auth) -->
+        <form id="form-login-admin" onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Admin</label>
+            <input type="email" id="admin-email-input" required placeholder="admin@domain.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
+            <input type="password" id="admin-password-input" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <button type="submit" id="btn-submit-admin-login" class="w-full py-2.5 rounded-xl brand-gradient text-white text-sm font-bold shadow-md hover:opacity-95 transition cursor-pointer">
+            Masuk sebagai Admin
+          </button>
+        </form>
+
+        <!-- Form Login Peserta / User (Tabel app_users di Supabase) -->
+        <form id="form-login-user" onsubmit="handleUserTableLogin(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Username / ID Peserta</label>
+            <input type="text" id="user-username-input" required placeholder="Contoh: peserta01" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password / Kode Akses</label>
+            <input type="password" id="user-password-input" required placeholder="Masukkan password peserta" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <button type="submit" id="btn-submit-user-login" class="w-full py-2.5 rounded-xl brand-gradient text-white text-sm font-bold shadow-md hover:opacity-95 transition cursor-pointer">
+            Masuk sebagai Peserta
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION MODULE SCRIPT (SUPABASE + PWA SERVICE WORKER + UI STATE)
+       ========================================================================= -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    // =======================================================================
+    // KONFIGURASI DEPLOYMENT & SUPABASE
+    // Ubah IS_PREVIEW menjadi false saat deploy ke produksi.
+    // =======================================================================
+    const IS_PREVIEW = false;
+    const SUPABASE_URL = "https://crfvmewooplezrmqitkk.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_TqkmQwtRvG0tkuNDvHWcuw_szl2DJ0F";
+
+    let supabase = null;
+    if (!IS_PREVIEW) {
+      if (!SUPABASE_URL.startsWith("http") || SUPABASE_ANON_KEY === "ANON_KEY_ANDA") {
+        console.error("Konfigurasi SUPABASE_URL atau SUPABASE_ANON_KEY belum diisi.");
+      } else {
+        supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    }
+
+    // =======================================================================
+    // DATA DUMMY MINIMALIS (HANYA DIGUNAKAN SAAT IS_PREVIEW === true)
+    // =======================================================================
+    const PREVIEW_SEED_STATE = {
+      categories: [
+        { id: "cat-paud-1", name: "PAUD", description: "Aplikasi administrasi dan perencanaan PAUD", sort_order: 1 }
+      ],
+      webApps: [
+        {
+          id: "app-arkas-1",
+          category_id: "cat-paud-1",
+          title: "Rencana ARKAS",
+          subtitle: "Arkas hanya satu kali klik",
+          app_url: "https://arkas.kemdikbud.go.id",
+          badge_label: "PAUD",
+          is_active: true
+        }
+      ],
+      portalInfo: {
+        banner_text: "SELAMAT DATANG DI WEBSITE PRIBADI KARYA_SAYA — TEMPAT BERBAGI INFORMASI, PENGALAMAN, KARYA, DAN INSPIRASI",
+        welcome_badge: "Dekat Bersahabat",
+        welcome_title: "KARYA_SAYA",
+        welcome_subtitle: "Selamat datang di ruang digital pribadi saya. Tempat berbagi informasi, pengalaman, karya, dan inspirasi.",
+        events: [
+          { date: "2026-11-26", note: "Peluncuran Portal KARYA_SAYA & Panduan Rencana ARKAS PAUD" }
+        ]
+      },
+      stats: {
+        activeVisitors: 1,
+        totalVisits: 91
+      },
+      previewUsers: [
+        { id: "u-1", username: "peserta01", password_value: "123456", full_name: "Peserta Demo PAUD", role_label: "Peserta" }
+      ]
+    };
+
+    // =======================================================================
+    // STATE APLIKASI GLOBAL
+    // =======================================================================
+    const appState = {
+      activeView: "beranda",
+      filterMode: "all",
+      searchQuery: "",
+      projectsExpanded: true,
+      categories: [],
+      webApps: [],
+      portalInfo: {
+        banner_text: "SELAMAT DATANG DI WEBSITE PRIBADI KARYA_SAYA",
+        welcome_badge: "Dekat Bersahabat",
+        welcome_title: "KARYA_SAYA",
+        welcome_subtitle: "Selamat datang di ruang digital pribadi saya. Tempat berbagi informasi, pengalaman, karya, dan inspirasi.",
+        events: []
+      },
+      stats: {
+        activeVisitors: 1,
+        totalVisits: 0
+      },
+      calendar: {
+        year: 2026,
+        month: 10, // 0-indexed: 10 = November
+        selectedDateStr: "2026-11-26"
+      },
+      session: {
+        role: null, // 'admin' | 'user' | null
+        label: ""
+      }
+    };
+
+    // =======================================================================
+    // UTILITAS NOTIFIKASI TOAST (TANPA ALERT / CONFIRM)
+    // =======================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const colorMap = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-900 dark:bg-indigo-600 text-white"
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${colorMap[type] || colorMap.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function escapeHtml(value = "") {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // =======================================================================
+    // TEMA TERANG / GELAP
+    // =======================================================================
+    window.setThemeMode = function setThemeMode(mode) {
+      const root = document.documentElement;
+      const isDark = mode === "dark";
+      root.classList.toggle("dark", isDark);
+      try {
+        localStorage.setItem("karya_saya_theme", mode);
+      } catch (_) {}
+
+      const lightBtn = document.getElementById("btn-theme-light");
+      const darkBtn = document.getElementById("btn-theme-dark");
+
+      if (lightBtn && darkBtn) {
+        if (isDark) {
+          darkBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 brand-gradient text-white shadow-sm transition cursor-pointer";
+          lightBtn.className = "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-400 hover:text-white transition cursor-pointer";
+        } else {
+          lightBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 brand-gradient text-white shadow-sm transition cursor-pointer";
+          darkBtn.className = "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        }
+      }
+    };
+
+    // =======================================================================
+    // JAM REAL-TIME WIB
+    // =======================================================================
+    function startWibClock() {
+      const updateClock = () => {
+        try {
+          const now = new Date();
+          const formatter = new Intl.DateTimeFormat("id-ID", {
+            timeZone: "Asia/Jakarta",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          });
+          const el = document.getElementById("wib-clock-display");
+          if (el) el.textContent = formatter.format(now).replace(".", ":");
+
+          const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+            timeZone: "Asia/Jakarta",
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          });
+          const dateEl = document.getElementById("visitor-date-label");
+          if (dateEl) {
+            const formattedDate = dateFormatter.format(now);
+            const capitalized = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+            dateEl.innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-500"></i> ${escapeHtml(capitalized)}`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        } catch (_) {}
+      };
+      updateClock();
+      setInterval(updateClock, 15000);
+    }
+
+    // =======================================================================
+    // NAVIGASI HALAMAN (BERANDA / KATALOG / INFORMASI / ADMIN)
+    // =======================================================================
+    window.switchView = function switchView(viewName) {
+      appState.activeView = viewName;
+
+      document.querySelectorAll(".view-section").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
+      });
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        const isActive = btn.dataset.nav === viewName;
+        if (isActive) {
+          btn.classList.add("brand-gradient", "text-white", "shadow-md");
+          btn.classList.remove("text-slate-600", "dark:text-slate-300", "hover:bg-slate-100", "dark:hover:bg-slate-800/70");
+        } else {
+          btn.classList.remove("brand-gradient", "text-white", "shadow-md");
+          btn.classList.add("text-slate-600", "dark:text-slate-300", "hover:bg-slate-100", "dark:hover:bg-slate-800/70");
+        }
+      });
+
+      syncAdminPanelVisibility();
+      if (viewName === "katalog") renderCatalogView();
+      if (viewName === "informasi") renderInformationView();
+      if (viewName === "admin") renderAdminTable();
+
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    window.toggleProjectsAccordion = function toggleProjectsAccordion() {
+      appState.projectsExpanded = !appState.projectsExpanded;
+      const body = document.getElementById("projects-accordion-body");
+      const icon = document.getElementById("projects-accordion-icon");
+      if (body) body.classList.toggle("hidden", !appState.projectsExpanded);
+      if (icon) {
+        icon.setAttribute("data-lucide", appState.projectsExpanded ? "chevron-up" : "chevron-down");
+        if (window.lucide) window.lucide.createIcons();
+      }
+    };
+
+    window.setFilterMode = function setFilterMode(mode) {
+      appState.filterMode = mode;
+      updateFilterButtonsUI();
+      renderHomeProjects();
+    };
+
+    window.handleSearchAndFilter = function handleSearchAndFilter() {
+      const input = document.getElementById("global-search-input");
+      appState.searchQuery = (input ? input.value : "").trim().toLowerCase();
+      renderHomeProjects();
+    };
+
+    function updateFilterButtonsUI() {
+      const allBtn = document.getElementById("filter-btn-all");
+      const appsBtn = document.getElementById("filter-btn-apps");
+      if (!allBtn || !appsBtn) return;
+
+      if (appState.filterMode === "all") {
+        allBtn.className = "px-4 py-2.5 rounded-xl text-xs font-bold brand-gradient text-white shadow-sm transition cursor-pointer";
+        appsBtn.className = "px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer";
+      } else {
+        appsBtn.className = "px-4 py-2.5 rounded-xl text-xs font-bold brand-gradient text-white shadow-sm transition cursor-pointer";
+        allBtn.className = "px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition cursor-pointer";
+      }
+    }
+
+    // =======================================================================
+    // RENDERING KONTEN PORTAL, KATALOG, INFORMASI & KALENDER
+    // =======================================================================
+    function renderAllPortalUI() {
+      // Info & Hero
+      const banner1 = document.getElementById("top-info-marquee-1");
+      const banner2 = document.getElementById("top-info-marquee-2");
+      const infoBannerPage = document.getElementById("info-page-banner-text");
+      if (banner1) banner1.textContent = appState.portalInfo.banner_text;
+      if (banner2) banner2.textContent = appState.portalInfo.banner_text;
+      if (infoBannerPage) infoBannerPage.textContent = appState.portalInfo.banner_text;
+
+      const heroBadge = document.getElementById("hero-badge-text");
+      const heroTitle = document.getElementById("hero-title-text");
+      const heroSubtitle = document.getElementById("hero-subtitle-text");
+      if (heroBadge) heroBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> ${escapeHtml(appState.portalInfo.welcome_badge)}`;
+      if (heroTitle) heroTitle.textContent = appState.portalInfo.welcome_title;
+      if (heroSubtitle) heroSubtitle.textContent = appState.portalInfo.welcome_subtitle;
+
+      // Statistik Pengunjung
+      const activeEl = document.getElementById("active-visitor-number");
+      const totalEl = document.getElementById("total-visits-count");
+      const countPill = document.getElementById("active-apps-count-pill");
+      if (activeEl) activeEl.textContent = String(appState.stats.activeVisitors);
+      if (totalEl) totalEl.textContent = String(appState.stats.totalVisits);
+      if (countPill) countPill.textContent = String(appState.webApps.length);
+
+      updateFilterButtonsUI();
+      renderHomeProjects();
+      renderCalendar();
+      populateCategoryDropdowns();
+      syncSessionBadgeUI();
+      syncAdminPanelVisibility();
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function getFilteredWebApps() {
+      return appState.webApps.filter((item) => {
+        if (item.is_active === false) return false;
+        const catObj = appState.categories.find((c) => c.id === item.category_id);
+        const catName = (catObj ? catObj.name : item.badge_label || "Umum").toLowerCase();
+        const title = (item.title || "").toLowerCase();
+        const subtitle = (item.subtitle || "").toLowerCase();
+
+        if (!appState.searchQuery) return true;
+        return (
+          title.includes(appState.searchQuery) ||
+          subtitle.includes(appState.searchQuery) ||
+          catName.includes(appState.searchQuery)
+        );
+      });
+    }
+
+    function renderHomeProjects() {
+      const container = document.getElementById("home-projects-container");
+      const caption = document.getElementById("projects-count-caption");
+      if (!container) return;
+
+      const filteredApps = getFilteredWebApps();
+      if (caption) {
+        caption.textContent = `${filteredApps.length} proyek tersedia`;
+      }
+
+      if (filteredApps.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-1.5">
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Belum ada data proyek</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tambahkan kategori dan aplikasi web melalui menu Kelola Konten atau ubah kata kunci pencarian.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Kelompokkan berdasarkan kategori
+      const grouped = new Map();
+      filteredApps.forEach((app) => {
+        const catObj = appState.categories.find((c) => c.id === app.category_id);
+        const catKey = catObj ? catObj.id : "uncategorized";
+        const catName = catObj ? catObj.name : (app.badge_label || "Umum");
+        if (!grouped.has(catKey)) {
+          grouped.set(catKey, { id: catKey, name: catName, items: [] });
+        }
+        grouped.get(catKey).items.push(app);
+      });
+
+      let html = "";
+      grouped.forEach((group) => {
+        html += `
+          <div class="rounded-2xl bg-slate-50/85 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="folder" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                <span class="text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(group.name)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold">
+                  ${group.items.length}
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${group.items.map((app) => renderProjectCardHtml(app, group.name)).join("")}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderProjectCardHtml(app, categoryName) {
+      const safeUrl = escapeHtml(app.app_url || "#");
+      const initials = escapeHtml((app.title || "AP").slice(0, 4).toUpperCase());
+      return `
+        <article class="group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 p-4 shadow-card hover:border-indigo-400 hover:-translate-y-0.5 transition flex flex-col justify-between gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                ${initials}
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHtml(app.title)}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${escapeHtml(app.subtitle || "")}</p>
+              </div>
+            </div>
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" aria-label="Buka ${escapeHtml(app.title)}" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-indigo-600 flex items-center justify-center shrink-0 transition">
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escapeHtml(categoryName)}</span>
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-0.5">
+              <span>Buka Aplikasi</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalogView() {
+      const grid = document.getElementById("catalog-grid-container");
+      const filterSelect = document.getElementById("katalog-category-filter");
+      if (!grid) return;
+
+      const selectedCat = filterSelect ? filterSelect.value : "ALL";
+      const apps = appState.webApps.filter((app) => {
+        if (app.is_active === false) return false;
+        if (selectedCat === "ALL") return true;
+        return app.category_id === selectedCat;
+      });
+
+      if (apps.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs sm:text-sm text-slate-500">Belum ada data aplikasi pada kategori ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = apps
+        .map((app) => {
+          const catObj = appState.categories.find((c) => c.id === app.category_id);
+          return renderProjectCardHtml(app, catObj ? catObj.name : "Umum");
+        })
+        .join("");
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderInformationView() {
+      const listEl = document.getElementById("info-agenda-list");
+      if (!listEl) return;
+
+      const events = appState.portalInfo.events || [];
+      if (events.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-3">Belum ada data agenda tersimpan.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = events
+        .map(
+          (ev) => `
+          <div class="p-3.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(ev.note)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold shrink-0">${escapeHtml(ev.date)}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // =======================================================================
+    // KALENDER BULANAN INTERAKTIF
+    // =======================================================================
+    function renderCalendar() {
+      const titleEl = document.getElementById("calendar-month-title");
+      const gridEl = document.getElementById("calendar-days-grid");
+      if (!titleEl || !gridEl) return;
+
+      const { year, month, selectedDateStr } = appState.calendar;
+      const monthNames = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      titleEl.textContent = `${monthNames[month]} ${year}`;
+
+      const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 = Minggu
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let cellsHtml = "";
+      for (let i = 0; i < firstDayOfMonth; i++) {
+        cellsHtml += `<div class="h-8"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(month + 1).padStart(2, "0");
+        const dd = String(day).padStart(2, "0");
+        const dateIso = `${year}-${mm}-${dd}`;
+        const isSelected = dateIso === selectedDateStr;
+        const isSunday = new Date(year, month, day).getDay() === 0;
+
+        let btnClass = "w-8 h-8 mx-auto rounded-full flex items-center justify-center text-xs transition cursor-pointer ";
+        if (isSelected) {
+          btnClass += "brand-gradient text-white font-bold shadow-sm";
+        } else if (isSunday) {
+          btnClass += "text-rose-500 font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/50";
+        } else {
+          btnClass += "text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-800";
+        }
+
+        cellsHtml += `
+          <div>
+            <button type="button" onclick="selectCalendarDate('${dateIso}')" class="${btnClass}">${day}</button>
+          </div>
+        `;
+      }
+
+      gridEl.innerHTML = cellsHtml;
+      updateSelectedDateNote();
+    }
+
+    window.selectCalendarDate = function selectCalendarDate(dateIso) {
+      appState.calendar.selectedDateStr = dateIso;
+      renderCalendar();
+    };
+
+    window.changeCalendarMonth = function changeCalendarMonth(delta) {
+      let nextMonth = appState.calendar.month + delta;
+      let nextYear = appState.calendar.year;
+      if (nextMonth < 0) {
+        nextMonth = 11;
+        nextYear -= 1;
+      } else if (nextMonth > 11) {
+        nextMonth = 0;
+        nextYear += 1;
+      }
+      appState.calendar.month = nextMonth;
+      appState.calendar.year = nextYear;
+      renderCalendar();
+    };
+
+    window.goToTodayCalendar = function goToTodayCalendar() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const d = String(now.getDate()).padStart(2, "0");
+      const mm = String(m + 1).padStart(2, "0");
+      appState.calendar.year = y;
+      appState.calendar.month = m;
+      appState.calendar.selectedDateStr = `${y}-${mm}-${d}`;
+      renderCalendar();
+    };
+
+    function updateSelectedDateNote() {
+      const noteEl = document.getElementById("selected-date-note-text");
+      if (!noteEl) return;
+      const targetDate = appState.calendar.selectedDateStr;
+      const foundEvent = (appState.portalInfo.events || []).find((e) => e.date === targetDate);
+      if (foundEvent) {
+        noteEl.textContent = `${targetDate}: ${foundEvent.note}`;
+      } else {
+        noteEl.textContent = `Tanggal dipilih: ${targetDate} — Tidak ada catatan khusus.`;
+      }
+    }
+
+    // =======================================================================
+    // SISTEM AUTENTIKASI HYBRID (ADMIN VIA SUPABASE AUTH | PESERTA VIA TABEL)
+    // =======================================================================
+    window.openAuthModal = function openAuthModal(defaultTab = "admin") {
+      const modal = document.getElementById("auth-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      switchAuthTab(defaultTab);
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    window.closeAuthModal = function closeAuthModal() {
+      const modal = document.getElementById("auth-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    window.switchAuthTab = function switchAuthTab(tab) {
+      const tabAdmin = document.getElementById("auth-tab-admin");
+      const tabUser = document.getElementById("auth-tab-user");
+      const formAdmin = document.getElementById("form-login-admin");
+      const formUser = document.getElementById("form-login-user");
+
+      if (tab === "admin") {
+        tabAdmin.className = "py-2 rounded-lg text-xs font-bold brand-gradient text-white shadow-sm transition cursor-pointer";
+        tabUser.className = "py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer";
+        formAdmin.classList.remove("hidden");
+        formUser.classList.add("hidden");
+      } else {
+        tabUser.className = "py-2 rounded-lg text-xs font-bold brand-gradient text-white shadow-sm transition cursor-pointer";
+        tabAdmin.className = "py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition cursor-pointer";
+        formUser.classList.remove("hidden");
+        formAdmin.classList.add("hidden");
+      }
+    };
+
+    window.quickPreviewLogin = function quickPreviewLogin(role) {
+      if (!IS_PREVIEW) return;
+      if (role === "admin") {
+        appState.session = { role: "admin", label: "Admin Preview (admin@karya.id)" };
+        showToast("Masuk sebagai Admin (Mode Preview)", "success");
+      } else {
+        appState.session = { role: "user", label: "Peserta Demo PAUD (@peserta01)" };
+        showToast("Masuk sebagai Peserta (Mode Preview)", "success");
+      }
+      syncSessionBadgeUI();
+      syncAdminPanelVisibility();
+      renderAdminTable();
+    };
+
+    window.handleAdminLogin = async function handleAdminLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById("admin-email-input").value.trim();
+      const password = document.getElementById("admin-password-input").value;
+
+      if (IS_PREVIEW) {
+        appState.session = { role: "admin", label: `Admin (${email})` };
+        closeAuthModal();
+        syncSessionBadgeUI();
+        syncAdminPanelVisibility();
+        renderAdminTable();
+        showToast("Login Admin berhasil (Mode Preview)", "success");
+        return;
+      }
+
+      if (!supabase) {
+        showToast("Koneksi Supabase belum dikonfigurasi.", "error");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        appState.session = {
+          role: "admin",
+          label: data.user?.email || email
+        };
+        closeAuthModal();
+        syncSessionBadgeUI();
+        syncAdminPanelVisibility();
+        renderAdminTable();
+        showToast("Login Admin Supabase berhasil!", "success");
+      } catch (err) {
+        showToast(err.message || "Gagal login Admin.", "error");
+      }
+    };
+
+    window.handleUserTableLogin = async function handleUserTableLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById("user-username-input").value.trim();
+      const password = document.getElementById("user-password-input").value;
+
+      if (IS_PREVIEW) {
+        const found = PREVIEW_SEED_STATE.previewUsers.find(
+          (u) => u.username === username && u.password_value === password
+        );
+        if (!found) {
+          showToast("Kredensial peserta preview: peserta01 / 123456", "error");
+          return;
+        }
+        appState.session = { role: "user", label: `${found.full_name} (@${found.username})` };
+        closeAuthModal();
+        syncSessionBadgeUI();
+        showToast(`Selamat datang, ${found.full_name}!`, "success");
+        return;
+      }
+
+      if (!supabase) {
+        showToast("Koneksi Supabase belum dikonfigurasi.", "error");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("app_users")
+          .select("id, username, password_hash_or_pin, full_name, role_label, is_active")
+          .eq("username", username)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!data || data.password_hash_or_pin !== password) {
+          showToast("Username atau password peserta tidak sesuai.", "error");
+          return;
+        }
+
+        appState.session = {
+          role: "user",
+          label: `${data.full_name || data.username} (${data.role_label || "Peserta"})`
+        };
+        closeAuthModal();
+        syncSessionBadgeUI();
+        showToast(`Berhasil masuk sebagai ${data.full_name || data.username}`, "success");
+      } catch (err) {
+        showToast(err.message || "Terjadi kesalahan saat validasi akun peserta.", "error");
+      }
+    };
+
+    window.handleLogoutAll = async function handleLogoutAll() {
+      try {
+        if (!IS_PREVIEW && supabase && appState.session.role === "admin") {
+          await supabase.auth.signOut();
+        }
+      } catch (_) {}
+
+      appState.session = { role: null, label: "" };
+      syncSessionBadgeUI();
+      syncAdminPanelVisibility();
+      showToast("Anda telah keluar dari sesi.", "info");
+    };
+
+    function syncSessionBadgeUI() {
+      const card = document.getElementById("session-status-card");
+      const badge = document.getElementById("session-role-badge");
+      const text = document.getElementById("session-identity-text");
+      if (!card || !badge || !text) return;
+
+      if (!appState.session.role) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      badge.textContent = appState.session.role === "admin" ? "ADMIN" : "PESERTA";
+      text.textContent = appState.session.label;
+    }
+
+    function syncAdminPanelVisibility() {
+      const locked = document.getElementById("admin-locked-panel");
+      const dash = document.getElementById("admin-dashboard-panel");
+      if (!locked || !dash) return;
+
+      const isAdmin = appState.session.role === "admin";
+      locked.classList.toggle("hidden", isAdmin);
+      dash.classList.toggle("hidden", !isAdmin);
+    }
+
+    // =======================================================================
+    // OPERASI CRUD KATEGORI, APLIKASI WEB & INFO PORTAL
+    // =======================================================================
+    function populateCategoryDropdowns() {
+      const adminSelect = document.getElementById("app-category-select");
+      const catalogSelect = document.getElementById("katalog-category-filter");
+
+      if (adminSelect) {
+        adminSelect.innerHTML = appState.categories
+          .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
+          .join("");
+      }
+
+      if (catalogSelect) {
+        const currentVal = catalogSelect.value || "ALL";
+        catalogSelect.innerHTML =
+          `<option value="ALL">Semua Kategori</option>` +
+          appState.categories
+            .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
+            .join("");
+        catalogSelect.value = currentVal;
+      }
+
+      const bannerInput = document.getElementById("info-banner-input");
+      if (bannerInput && document.activeElement !== bannerInput) {
+        bannerInput.value = appState.portalInfo.banner_text || "";
+      }
+    }
+
+    window.handleCreateCategory = async function handleCreateCategory(event) {
+      event.preventDefault();
+      if (appState.session.role !== "admin") {
+        showToast("Hanya Admin yang dapat menambah kategori.", "error");
+        return;
+      }
+
+      const name = document.getElementById("cat-name-input").value.trim();
+      const description = document.getElementById("cat-desc-input").value.trim();
+      if (!name) return;
+
+      if (IS_PREVIEW) {
+        const newCat = {
+          id: `cat-${Date.now()}`,
+          name,
+          description,
+          sort_order: appState.categories.length + 1
+        };
+        appState.categories.push(newCat);
+        document.getElementById("form-add-category").reset();
+        renderAllPortalUI();
+        showToast("Kategori ditambahkan (Mode Preview)", "success");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("categories")
+          .insert([{ name, description, sort_order: appState.categories.length + 1 }])
+          .select()
+          .single();
+        if (error) throw error;
+
+        appState.categories.push(data);
+        document.getElementById("form-add-category").reset();
+        renderAllPortalUI();
+        showToast("Kategori berhasil disimpan ke Supabase!", "success");
+      } catch (err) {
+        showToast(err.message || "Gagal menambah kategori.", "error");
+      }
+    };
+
+    window.handleCreateWebApp = async function handleCreateWebApp(event) {
+      event.preventDefault();
+      if (appState.session.role !== "admin") {
+        showToast("Hanya Admin yang dapat menambah aplikasi web.", "error");
+        return;
+      }
+
+      const categoryId = document.getElementById("app-category-select").value;
+      const title = document.getElementById("app-title-input").value.trim();
+      const subtitle = document.getElementById("app-subtitle-input").value.trim();
+      const appUrl = document.getElementById("app-url-input").value.trim();
+
+      const catObj = appState.categories.find((c) => c.id === categoryId);
+      const badgeLabel = catObj ? catObj.name : "Umum";
+
+      if (IS_PREVIEW) {
+        const newApp = {
+          id: `app-${Date.now()}`,
+          category_id: categoryId,
+          title,
+          subtitle,
+          app_url: appUrl,
+          badge_label: badgeLabel,
+          is_active: true
+        };
+        appState.webApps.push(newApp);
+        document.getElementById("form-add-webapp").reset();
+        renderAllPortalUI();
+        renderAdminTable();
+        showToast("Aplikasi web ditambahkan (Mode Preview)", "success");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("web_apps")
+          .insert([{
+            category_id: categoryId || null,
+            title,
+            subtitle,
+            app_url: appUrl,
+            badge_label: badgeLabel,
+            is_active: true
+          }])
+          .select()
+          .single();
+        if (error) throw error;
+
+        appState.webApps.push(data);
+        document.getElementById("form-add-webapp").reset();
+        renderAllPortalUI();
+        renderAdminTable();
+        showToast("Aplikasi web berhasil dipublikasikan!", "success");
+      } catch (err) {
+        showToast(err.message || "Gagal menambah aplikasi web.", "error");
+      }
+    };
+
+    window.handleDeleteWebApp = async function handleDeleteWebApp(appId) {
+      if (appState.session.role !== "admin") {
+        showToast("Hanya Admin yang dapat menghapus data.", "error");
+        return;
+      }
+
+      if (IS_PREVIEW) {
+        appState.webApps = appState.webApps.filter((a) => a.id !== appId);
+        renderAllPortalUI();
+        renderAdminTable();
+        showToast("Proyek dihapus (Mode Preview)", "info");
+        return;
+      }
+
+      try {
+        const { error } = await supabase.from("web_apps").delete().eq("id", appId);
+        if (error) throw error;
+
+        appState.webApps = appState.webApps.filter((a) => a.id !== appId);
+        renderAllPortalUI();
+        renderAdminTable();
+        showToast("Proyek berhasil dihapus dari Supabase.", "info");
+      } catch (err) {
+        showToast(err.message || "Gagal menghapus proyek.", "error");
+      }
+    };
+
+    window.handleSavePortalInfo = async function handleSavePortalInfo(event) {
+      event.preventDefault();
+      if (appState.session.role !== "admin") {
+        showToast("Hanya Admin yang dapat memperbarui informasi.", "error");
+        return;
+      }
+
+      const bannerText = document.getElementById("info-banner-input").value.trim();
+      const eventDate = document.getElementById("info-event-date-input").value;
+      const eventNote = document.getElementById("info-event-note-input").value.trim();
+
+      appState.portalInfo.banner_text = bannerText;
+      if (eventDate && eventNote) {
+        appState.portalInfo.events.unshift({ date: eventDate, note: eventNote });
+      }
+
+      if (IS_PREVIEW) {
+        document.getElementById("info-event-note-input").value = "";
+        renderAllPortalUI();
+        showToast("Informasi & agenda diperbarui (Mode Preview)", "success");
+        return;
+      }
+
+      try {
+        const { error } = await supabase.from("portal_info").insert([{
+          banner_text: bannerText,
+          welcome_title: appState.portalInfo.welcome_title,
+          welcome_subtitle: appState.portalInfo.welcome_subtitle,
+          event_date: eventDate || null,
+          event_note: eventNote || null
+        }]);
+        if (error) throw error;
+
+        document.getElementById("info-event-note-input").value = "";
+        renderAllPortalUI();
+        showToast("Informasi & agenda tersimpan ke Supabase!", "success");
+      } catch (err) {
+        showToast(err.message || "Gagal menyimpan informasi.", "error");
+      }
+    };
+
+    function renderAdminTable() {
+      const tbody = document.getElementById("admin-apps-table-body");
+      if (!tbody) return;
+
+      if (appState.webApps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-xs text-slate-500">Belum ada data proyek.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appState.webApps
+        .map((app) => {
+          const catObj = appState.categories.find((c) => c.id === app.category_id);
+          return `
+            <tr>
+              <td class="py-2.5 pr-3 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(app.title)}</td>
+              <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${escapeHtml(catObj ? catObj.name : "Umum")}</td>
+              <td class="py-2.5 px-3"><a href="${escapeHtml(app.app_url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline break-all">${escapeHtml(app.app_url)}</a></td>
+              <td class="py-2.5 pl-3 text-right">
+                <button type="button" onclick="handleDeleteWebApp('${escapeHtml(app.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 transition cursor-pointer">
+                  Hapus
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    // =======================================================================
+    // PEMUATAN DATA (IS_PREVIEW vs SUPABASE PRODUKSI) & LOG KUNJUNGAN
+    // =======================================================================
+    async function loadInitialData() {
+      if (IS_PREVIEW) {
+        document.getElementById("preview-mode-banner")?.classList.remove("hidden");
+        appState.categories = [...PREVIEW_SEED_STATE.categories];
+        appState.webApps = [...PREVIEW_SEED_STATE.webApps];
+        appState.portalInfo = JSON.parse(JSON.stringify(PREVIEW_SEED_STATE.portalInfo));
+        appState.stats = { ...PREVIEW_SEED_STATE.stats };
+        renderAllPortalUI();
+        return;
+      }
+
+      // Mode Produksi: 100% tanpa data dummy
+      document.getElementById("preview-mode-banner")?.remove();
+      if (!supabase) {
+        renderAllPortalUI();
+        return;
+      }
+
+      try {
+        // Cek session Admin aktif
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData?.session?.user) {
+          appState.session = {
+            role: "admin",
+            label: sessionData.session.user.email || "Admin"
+          };
+        }
+
+        // Ambil kategori
+        const { data: cats } = await supabase
+          .from("categories")
+          .select("*")
+          .order("sort_order", { ascending: true });
+        appState.categories = cats || [];
+
+        // Ambil aplikasi web
+        const { data: apps } = await supabase
+          .from("web_apps")
+          .select("*")
+          .order("created_at", { ascending: false });
+        appState.webApps = apps || [];
+
+        // Ambil info portal terbaru
+        const { data: infoRows } = await supabase
+          .from("portal_info")
+          .select("*")
+          .order("updated_at", { ascending: false })
+          .limit(20);
+
+        if (infoRows && infoRows.length > 0) {
+          const latest = infoRows[0];
+          appState.portalInfo.banner_text = latest.banner_text || appState.portalInfo.banner_text;
+          appState.portalInfo.welcome_title = latest.welcome_title || appState.portalInfo.welcome_title;
+          appState.portalInfo.welcome_subtitle = latest.welcome_subtitle || appState.portalInfo.welcome_subtitle;
+          appState.portalInfo.events = infoRows
+            .filter((r) => r.event_date && r.event_note)
+            .map((r) => ({ date: r.event_date, note: r.event_note }));
+        }
+
+        // Catat kunjungan & ambil total kunjungan
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const sessionKey = `ks_sess_${todayIso}`;
+        let visitorSessionId = sessionStorage.getItem(sessionKey);
+        if (!visitorSessionId) {
+          visitorSessionId = `v-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          sessionStorage.setItem(sessionKey, visitorSessionId);
+          await supabase.from("visit_logs").insert([{
+            visitor_session: visitorSessionId,
+            visited_date: todayIso,
+            total_hits: 1
+          }]);
+        }
+
+        const { count } = await supabase
+          .from("visit_logs")
+          .select("*", { count: "exact", head: true });
+        appState.stats.totalVisits = count || 0;
+        appState.stats.activeVisitors = 1;
+      } catch (err) {
+        console.error("Gagal memuat data dari Supabase:", err);
+        showToast("Gagal sinkronisasi data Supabase.", "error");
+      }
+
+      renderAllPortalUI();
+    }
+
+    // =======================================================================
+    // REGISTRASI SERVICE WORKER PWA DINAMIS (BLOB)
+    // =======================================================================
+    function registerDynamicServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        const swCode = `
+          const CACHE_NAME = 'karya-saya-pwa-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_) {}
+    }
+
+    // =======================================================================
+    // INISIALISASI APLIKASI
+    // =======================================================================
+    document.addEventListener("DOMContentLoaded", async () => {
+      const yearEl = document.getElementById("footer-year");
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      let savedTheme = "light";
+      try {
+        savedTheme = localStorage.getItem("karya_saya_theme") || "light";
+      } catch (_) {}
+      setThemeMode(savedTheme);
+
+      startWibClock();
+      switchView("beranda");
+      await loadInitialData();
+      registerDynamicServiceWorker();
+
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
